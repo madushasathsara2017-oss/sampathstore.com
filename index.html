@@ -1,0 +1,778 @@
+
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sampath Palace | V8 With Filters</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+
+        /* Splash Animations */
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+.loader {
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid var(--red);
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Splash එක අයින් වෙන කොට දාන animation එක */
+.fade-out {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    pointer-events: none;
+}
+
+        :root {
+            --red: #ff3333; --white: #ffffff; --bg: #f8f9fa; --green: #25D366;
+            --shadow: 0 8px 30px rgba(0,0,0,0.06);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--bg); color: #333; overflow-x: hidden; width: 100%; padding-bottom: 80px; }
+
+        /* HEADER */
+        header {
+            background: rgba(255, 255, 255, 0.98); padding: 15px; position: sticky; top: 0; z-index: 1000;
+            display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .logo { font-size: 18px; font-weight: 800; color: var(--red); text-transform: uppercase; }
+        
+        .cart-icon-box { position: relative; cursor: pointer; }
+        .badge { position: absolute; top: -5px; right: -8px; background: var(--red); color: white; font-size: 10px; padding: 2px 6px; border-radius: 50%; font-weight: bold; }
+
+        .page-section { display: none; animation: fadeIn 0.3s ease; }
+        .active-section { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* CATEGORY SCROLL (UPDATED) */
+        .cat-scroll { display: flex; overflow-x: auto; padding: 15px; gap: 12px; scrollbar-width: none; }
+        .cat-scroll::-webkit-scrollbar { display: none; }
+        .cat-item { min-width: 70px; text-align: center; color: #555; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; }
+        .cat-icon { width: 55px; height: 55px; background: white; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: var(--shadow); margin: 0 auto 8px; border: 2px solid transparent; }
+        
+        /* Active Category Style */
+        .cat-item.active-cat .cat-icon { border-color: var(--red); background: #fff0f0; color: var(--red); }
+        .cat-item.active-cat { color: var(--red); font-weight: 700; }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 0 15px 20px; }
+        .product-card { background: white; padding: 10px; border-radius: 15px; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+        .product-card img { width: 100%; height: 140px; object-fit: contain; margin-bottom: 10px; }
+        .p-title { font-size: 13px; font-weight: 500; height: 40px; overflow: hidden; color: #444; line-height: 1.4; }
+        .p-price { font-size: 16px; font-weight: 700; color: var(--red); margin: 5px 0; }
+        .btn-add { background: var(--red); color: white; border: none; padding: 8px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; width: 100%; transition: 0.2s; }
+        .btn-add:active { transform: scale(0.95); }
+
+        /* SEARCH & CART STYLES */
+        .search-box-container { padding: 15px; position: sticky; top: 60px; z-index: 900; background: var(--bg); }
+        .search-input { width: 100%; padding: 12px 15px; border-radius: 12px; border: 1px solid #ddd; outline: none; box-shadow: var(--shadow); font-size: 14px; }
+        .cart-item { background: white; margin: 0 15px 15px; padding: 15px; border-radius: 15px; display: flex; gap: 15px; align-items: center; box-shadow: var(--shadow); position: relative; }
+        .cart-item img { width: 60px; height: 60px; object-fit: contain; }
+        .remove-btn { position: absolute; top: 10px; right: 10px; color: #ccc; font-size: 18px; cursor: pointer; }
+        .cart-summary { background: white; margin: 20px 15px; padding: 20px; border-radius: 20px; box-shadow: 0 -5px 20px rgba(0,0,0,0.05); }
+        .checkout-btn { background: var(--green); color: white; width: 100%; border: none; padding: 15px; border-radius: 12px; font-size: 16px; font-weight: 600; margin-top: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; }
+
+        /* NAV & TOAST */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255, 255, 255, 0.98); height: 70px; display: flex; justify-content: space-around; align-items: center; box-shadow: 0 -5px 20px rgba(0,0,0,0.05); z-index: 2000; border-top: 1px solid #f5f5f5; }
+        .nav-item { text-align: center; color: #aaa; font-size: 10px; font-weight: 500; cursor: pointer; }
+        .nav-item i { font-size: 22px; display: block; margin-bottom: 4px; }
+        .nav-item.active { color: var(--red); transform: translateY(-3px); }
+        .toast { visibility: hidden; min-width: 250px; background-color: #333; color: #fff; text-align: center; border-radius: 50px; padding: 16px; position: fixed; z-index: 3000; left: 50%; bottom: 80px; transform: translateX(-50%); font-size: 14px; }
+        .toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 80px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 80px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+
+/* PROFILE PAGE STYLES */
+        .menu-item-new {
+    background: white;
+    padding: 15px;
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 500;
+    transition: 0.2s;
+    cursor: pointer;
+}
+.menu-item-new i:first-child {
+    margin-right: 10px;
+    width: 20px;
+    color: var(--red);
+}
+.menu-item-new .fa-chevron-right {
+    font-size: 12px;
+    color: #ccc;
+}
+.menu-item-new:active {
+    background: #f9f9f9;
+}
+.profile-menu-container {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+}
+    </style>
+</head>
+<body>
+
+    <style>
+        /* 1. Cart එකට බඩුවක් දාද්දී ගැස්සෙන ඇනිමේෂන් එක (Shaking) */
+@keyframes cartBounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2) rotate(-10deg); }
+}
+.cart-animate { animation: cartBounce 0.5s ease; }
+
+/* 2. Product Card එක උඩට Mouse එක ගෙනිච්චම ලස්සනට පේන්න */
+.product-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.product-card:hover {
+    transform: translateY(-10px); /* පොඩ්ඩක් උඩට ඉස්සෙනවා */
+    box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+}
+
+/* 3. "විස්තර බලන්න" බටන් එක දිලිසෙන්න (Glowing Button) */
+@keyframes buttonGlow {
+    0% { box-shadow: 0 0 5px var(--red); }
+    50% { box-shadow: 0 0 20px var(--red); }
+    100% { box-shadow: 0 0 5px var(--red); }
+}
+.btn-add {
+    animation: buttonGlow 2s infinite;
+}
+        @keyframes bannerPulse {
+    0% { transform: scale(1); text-shadow: 0 0 5px rgba(255,255,255,0.2); }
+    50% { transform: scale(1.05); text-shadow: 0 0 20px rgba(255,255,255,0.8); }
+    100% { transform: scale(1); text-shadow: 0 0 5px rgba(255,255,255,0.2); }
+}
+
+.animate-text {
+    animation: bannerPulse 2s infinite ease-in-out;
+}
+    </style>
+
+    <div id="splash-screen" style="position:fixed; top:0; left:0; width:100%; height:100%; background:white; z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+    <div style="width: 100px; height: 100px; background: var(--red); border-radius: 25px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; animation: pulse 1.5s infinite;">
+        <i class="fas fa-shopping-bag" style="font-size: 50px; color: white;"></i>
+    </div>
+    <h1 style="color: var(--red); font-weight: 800; letter-spacing: 2px;">S.S.P</h1>
+    <div style="margin-top: 20px;">
+        <div class="loader"></div>
+    </div>
+</div>
+
+    <header>
+        <div class="logo">SAMPATH<span>-shoe-PALACE</span></div>
+        <div class="cart-icon-box" onclick="changePage('cart-page', document.getElementById('nav-cart'))">
+            <i class="fas fa-shopping-bag" style="font-size: 22px; color: #333;"></i>
+            <span class="badge" id="cart-count">0</span>
+        </div>
+    </header>
+
+
+    <div id="home-page" class="page-section active-section">
+        
+        <div class="cat-scroll">
+            <div class="cat-item active-cat" onclick="filterCategory('all', this)"><div class="cat-icon">🔥</div>All</div>
+            <div class="cat-item" onclick="filterCategory('shoes', this)"><div class="cat-icon">👞</div>Shoes</div>
+            <div class="cat-item" onclick="filterCategory('bags', this)"><div class="cat-icon">🎒</div>Bags</div>
+            <div class="cat-item" onclick="filterCategory('books', this)"><div class="cat-icon">📚</div>Books</div>
+            <div class="cat-item" onclick="filterCategory('stationery', this)"><div class="cat-icon">✏️</div>Stat.</div>
+        </div>
+
+        <div class="slider-container" style="margin: 15px; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); height: 180px; position: relative;">
+    <div id="slider-wrapper" style="display: flex; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); height: 100%; width: 300%;">
+        
+        <div style="width: 33.33%; height: 100%; background: linear-gradient(45deg, #ff416c, #ff4b2b); display: flex; align-items: center; justify-content: center; flex-direction: column; color: white; padding: 20px;">
+            <h2 class="animate-text" style="font-size: 28px; margin-bottom: 10px; text-align: center;">Buy 1 Get 1 Free! 🎁</h2>
+            <p style="font-size: 14px; opacity: 0.9; text-align: center;">සීමිත කාලයක් සඳහා පමණි. දැන්ම ඇණවුම් කරන්න!</p>
+        </div>
+
+        <div style="width: 33.33%; height: 100%; background: linear-gradient(45deg, #1e3c72, #2a5298); display: flex; align-items: center; justify-content: center; flex-direction: column; color: white; padding: 20px;">
+            <h2 style="font-size: 28px; margin-bottom: 10px; text-align: center;">School Combo Pack 🎒</h2>
+            <p style="font-size: 14px; opacity: 0.9; text-align: center;">අවශ්‍ය සියලුම දේ එකම තැනකින් ලබාගන්න.</p>
+        </div>
+
+        <div style="width: 33.33%; height: 100%; background: linear-gradient(45deg, #11998e, #38ef7d); display: flex; align-items: center; justify-content: center; flex-direction: column; color: white; padding: 20px;">
+            <h2 style="font-size: 28px; margin-bottom: 10px; text-align: center;">New Arrivals 👞</h2>
+            <p style="font-size: 14px; opacity: 0.9; text-align: center;">නවතම සපත්තු මාදිලි දැන් අප සතුව ඇත.</p>
+        </div>
+
+    </div>
+</div>
+
+        <div class="grid" id="product-grid"></div>
+    </div>
+
+    <div id="product-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:5000; align-items:center; justify-content:center; padding:20px;">
+    <div style="background:white; width:100%; max-width:400px; border-radius:25px; position:relative; overflow:hidden; animation: fadeIn 0.3s ease;">
+        <span onclick="closeModal()" style="position:absolute; top:15px; right:20px; font-size:30px; cursor:pointer; color:#999;">&times;</span>
+        <img id="modal-img" src="" style="width:100%; height:250px; object-fit:contain; background:#f9f9f9; padding:20px;">
+        <div style="padding:25px;">
+            <h2 id="modal-name" style="font-size:22px;"></h2>
+            <p id="modal-price" style="color:var(--red); font-weight:700; font-size:24px; margin:10px 0;"></p>
+            
+            <p style="font-size:13px; font-weight:600; margin-bottom:10px;">ප්‍රමාණය (Size) තෝරන්න:</p>
+            <div id="size-options" style="display:flex; gap:10px; flex-wrap:wrap;"></div>
+
+            <button id="modal-add-btn" class="checkout-btn" style="background:var(--red); margin-top:25px; width:100%;">Add to Cart</button>
+        </div>
+    </div>
+</div>
+
+    <div id="search-page" class="page-section">
+        <div class="search-box-container">
+            <input type="text" id="search-input" class="search-input" placeholder="Search products..." onkeyup="searchProducts()">
+        </div>
+        <div class="grid" id="search-results"></div>
+    </div>
+
+    <div id="cart-page" class="page-section">
+        <h3 style="margin: 20px 15px;">My Cart 🛒</h3>
+        <div id="cart-items-container"></div>
+        <div class="cart-summary" id="cart-summary" style="display:none; background: #fff; padding: 15px; border-radius: 15px; box-shadow: var(--shadow);">
+    <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; color: #666;">
+        <span>භාණ්ඩ වල මිල:</span>
+        <span id="sub-total">Rs. 0</span>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; color: #666;">
+        <span>Delivery ගාස්තුව:</span>
+        <span>Rs. 480</span>
+    </div>
+
+    <hr style="border: 0; border-top: 1px solid #eee; margin: 10px 0;">
+
+    <div style="display: flex; justify-content: space-between; margin-bottom: 15px; font-weight: 800; font-size: 18px; color: var(--red);">
+        <span>මුළු මුදල:</span>
+        <span id="cart-total">Rs. 0</span>
+    </div>
+    
+    <button class="checkout-btn" onclick="checkoutToWhatsApp()" style="background: var(--green); width: 100%; padding: 15px; border-radius: 12px; border: none; color: white; font-weight: 700; cursor: pointer;">
+        <i class="fab fa-whatsapp"></i> Checkout (විස්තර ලබා දෙන්න)
+    </button>
+</div>
+
+<div id="checkout-form-container" style="display:none; background: white; margin-top: 20px; padding: 20px; border-radius: 20px; border: 1px solid #eee;">
+    <h4 style="color: var(--red); margin-bottom: 15px;">ඇණවුම තහවුරු කිරීමට ඔබේ විස්තර ලබා දෙන්න</h4>
+    <input type="text" id="cust-name" placeholder="ඔබේ නම" style="width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 10px; border: 1px solid #ddd;">
+    <input type="tel" id="cust-phone" placeholder="දුරකථන අංකය" style="width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 10px; border: 1px solid #ddd;">
+    <textarea id="cust-address" placeholder="බඩු එවිය යුතු ලිපිනය (Address)" style="width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 10px; border: 1px solid #ddd; height: 80px;"></textarea>
+    
+    <button class="checkout-btn" onclick="finalCheckout()" style="background: var(--green); width: 100%; border: none; padding: 15px; border-radius: 12px; color: white; font-weight: 600;">
+        <i class="fab fa-whatsapp"></i> ඇණවුම WhatsApp කරන්න
+    </button>
+</div>
+        <div id="empty-cart-msg" style="text-align: center; padding: 50px; color: #999;">
+            <p>Your cart is empty!</p>
+            <button onclick="changePage('home-page', document.getElementById('nav-home'))" style="margin-top:10px; background:var(--red); color:white; border:none; padding:10px 20px; border-radius:10px;">Go Shopping</button>
+        </div>
+    </div>
+
+    <div id="contact-page" class="page-section">
+    <div style="background: linear-gradient(135deg, var(--red) 0%, #990000 100%); padding: 40px 20px; text-align: center; border-radius: 0 0 30px 30px; color: white;">
+        <i class="fas fa-store" style="font-size: 50px; margin-bottom: 15px;"></i>
+        <h2 style="font-weight: 700;">Sampath Shoe Palace</h2>
+        <p style="font-size: 13px; opacity: 0.9;">ගුණාත්මක සපත්තු සහ බෑග් සඳහා අපව අමතන්න</p>
+    </div>
+
+    <div style="padding: 25px;">
+        <div style="background: white; padding: 20px; border-radius: 15px; box-shadow: var(--shadow); margin-bottom: 15px; display: flex; align-items: center; gap: 15px;">
+            <i class="fas fa-map-marker-alt" style="color: var(--red); font-size: 20px;"></i>
+            <div>
+                <h4 style="font-size: 14px;">අපේ ශාඛාව</h4>
+                <p style="font-size: 13px; color: #666;">නො 52, කඩවීදිය පාර, තලාව.</p>
+            </div>
+        </div>
+
+        <div style="background: white; padding: 20px; border-radius: 15px; box-shadow: var(--shadow); margin-bottom: 15px; display: flex; align-items: center; gap: 15px;">
+            <i class="fas fa-phone-alt" style="color: #25D366; font-size: 20px;"></i>
+            <div>
+                <h4 style="font-size: 14px;">දුරකථන අංකය</h4>
+                <p style="font-size: 13px; color: #666;">+94 70 372 0132</p>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+    
+    <a href="tel:+94703720132" class="animate-text" style="text-decoration: none; background: var(--red); color: white; padding: 15px; border-radius: 12px; text-align: center; font-weight: 600; font-size: 14px; display: block; box-shadow: var(--shadow);">
+        <i class="fas fa-phone-alt"></i> Call Now
+    </a>
+    
+    <a href="https://wa.me/94703720132" class="animate-text" style="text-decoration: none; background: #25D366; color: white; padding: 15px; border-radius: 12px; text-align: center; font-weight: 600; font-size: 14px; display: block; box-shadow: var(--shadow);">
+        <i class="fab fa-whatsapp"></i> Chat
+    </a>
+
+</div>
+
+        <div style="margin-top: 25px; border-radius: 15px; overflow: hidden; height: 250px; background: #eee; box-shadow: var(--shadow); position: relative;">
+    <iframe 
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d246.7913106358285!2d80.34991370865548!3d8.236805577513106!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3afcf15b0aba8713%3A0x53be1458a4f51591!2sSampath%20Shoe%20palace!5e0!3m2!1sen!2slk!4v1770208048156!5m2!1sen!2slk" 
+        width="100%" 
+        height="100%" 
+        style="border:0;" 
+        allowfullscreen="" 
+        loading="lazy" 
+        referrerpolicy="no-referrer-when-downgrade">
+    </iframe>
+</div>
+    </div>
+</div>
+<div id="orders-page" class="page-section">
+    <div style="padding: 20px;" id="orders-list-container">
+        </div>
+</div>
+
+<div id="address-page" class="page-section">
+    <div style="padding: 20px;">
+        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+            <i class="fas fa-arrow-left" onclick="changePage('profile-page')" style="font-size: 20px;"></i>
+            <h3>Delivery Address</h3>
+        </div>
+        <div style="background: white; padding: 20px; border-radius: 15px; box-shadow: var(--shadow);">
+            <p style="font-weight: 600;">sathsara bandara</p>
+            <p style="font-size: 14px; color: #666; margin-top: 5px;">
+                නො 52, කඩවීදිය පාර,<br>
+                තලාව, ශ්‍රී ලංකාව.
+            </p>
+            <button style="margin-top: 15px; background: none; border: 1px solid var(--red); color: var(--red); padding: 5px 15px; border-radius: 8px; font-size: 12px;">Edit Address</button>
+        </div>
+    </div>
+</div>
+<div id="order-success-popup" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.95); z-index:6000; align-items:center; justify-content:center; text-align:center; flex-direction:column; animation: fadeIn 0.5s ease;">
+    <div style="width: 80px; height: 80px; background: #25D366; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; box-shadow: 0 10px 20px rgba(37, 211, 102, 0.2);">
+        <i class="fas fa-check" style="color: white; font-size: 40px;"></i>
+    </div>
+    <h2 style="color: #333; margin-bottom: 10px;">ඇණවුම සාර්ථකයි! 🎉</h2>
+    <p style="color: #666; font-size: 14px; padding: 0 40px; line-height: 1.6;">
+        ඔබේ ඇණවුම සාර්ථකව අප වෙත ලැබුණා. ඉක්මනින්ම WhatsApp හරහා අපි ඔබව සම්බන්ධ කරගන්නම්.
+    </p>
+    <button onclick="closeSuccessPopup()" style="margin-top: 30px; background: var(--red); color: white; border: none; padding: 12px 40px; border-radius: 50px; font-weight: 600; cursor: pointer; box-shadow: var(--shadow);">ස්තුතියි</button>
+</div>
+
+    <nav class="bottom-nav">
+        <div class="nav-item active" id="nav-home" onclick="changePage('home-page', this)"><i class="fas fa-home"></i> Home</div>
+        <div class="nav-item" onclick="changePage('search-page', this)"><i class="fas fa-search"></i> Search</div>
+        <div class="nav-item" id="nav-cart" onclick="changePage('cart-page', this)"><i class="fas fa-shopping-cart"></i> Cart</div>
+        <div class="nav-item" onclick="changePage('contact-page', this)"><i class="fas fa-phone-alt"></i> Contact</div>
+    </nav>
+
+    <div id="toast" class="toast">Item added to cart!</div>
+
+
+
+    <script>
+// --- 1. භාණ්ඩ දත්ත (Product Data) ---
+const products = [
+    // --- Shoes (1-10) ---
+    { id: 1, name: "Nike Air Max Red", category: "shoes", price: 8500, img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400" ,outOfStock: false},
+    { id: 2, name: "Adidas Running Black", category: "shoes", price: 7200, img: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400",outOfStock: false },
+    { id: 3, name: "Casual Brown Leather", category: "shoes", price: 5500, img: "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=400" ,outOfStock: false},
+    { id: 4, name: "Sporty Blue Sneakers", category: "shoes", price: 4800, img: "https://images.unsplash.com/photo-1560769629-975ec94e6a86?w=400" ,outOfStock: false},
+    { id: 5, name: "Formal Black Shoes", category: "shoes", price: 6500, img: "https://images.unsplash.com/photo-1449505278894-297fdb3edbc1?w=400" ,outOfStock: false},
+    { id: 6, name: "Kids School Shoes", category: "shoes", price: 2800, img: "https://images.unsplash.com/photo-1514989940723-e8e51635b782?w=400" ,outOfStock: false},
+    { id: 7, name: "Womens Pink Sneakers", category: "shoes", price: 5200, img: "https://images.unsplash.com/photo-1512374382149-4332c6c021f1?w=400" ,outOfStock: false},
+    { id: 8, name: "White Canvas Shoes", category: "shoes", price: 3500, img: "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=400" ,outOfStock: false},
+    { id: 9, name: "Mens Sandals Brown", category: "shoes", price: 2200, img: "https://images.unsplash.com/photo-1562183241-b937e95585b6?w=400" ,outOfStock: false},
+    { id: 10, name: "Walking Shoes Grey", category: "shoes", price: 4200, img: "https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?w=400" ,outOfStock: false},
+
+    // --- Bags (11-20) ---
+    { id: 11, name: "Modern Laptop Bag", category: "bags", price: 4500, img: "https://images.unsplash.com/photo-1553062407-98eeb94c6a62?w=400" ,outOfStock: false},
+    { id: 12, name: "Kids School Bag", category: "bags", price: 3200, img: "https://images.unsplash.com/photo-1588072432836-e10032774350?w=400" ,outOfStock: false},
+    { id: 13, name: "Travel Backpack L", category: "bags", price: 6800, img: "https://images.unsplash.com/photo-1544648154-041470405230?w=400" ,outOfStock: false},
+    { id: 14, name: "Womens Hand Bag Red", category: "bags", price: 3800, img: "https://images.unsplash.com/photo-1584917033904-493bb3c7ceb2?w=400" ,outOfStock: false},
+    { id: 15, name: "Mini Leather Purse", category: "bags", price: 1800, img: "https://images.unsplash.com/photo-1566150905458-1bf1fd15dcb4?w=400" ,outOfStock: false},
+    { id: 16, name: "Sporty Gym Bag", category: "bags", price: 2900, img: "https://images.unsplash.com/photo-1547949003-9792a18a2601?w=400" ,outOfStock: false},
+    { id: 17, name: "Casual Tote Bag", category: "bags", price: 1500, img: "https://images.unsplash.com/photo-1591337676887-a217a6970c8a?w=400",outOfStock: false },
+    { id: 18, name: "Camera Case Bag", category: "bags", price: 4200, img: "https://images.unsplash.com/photo-1520639889410-1df4151ee1f1?w=400" ,outOfStock: false},
+    { id: 19, name: "Hiking Rucksack", category: "bags", price: 7500, img: "https://images.unsplash.com/photo-1553062407-98eeb94c6a62?w=400" ,outOfStock: false},
+    { id: 20, name: "Sling Bag Black", category: "bags", price: 2100, img: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=400" ,outOfStock: false},
+
+    // --- Books (21-30) ---
+    { id: 21, name: "CR 160 Page Book", category: "books", price: 450, img: "https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?w=400" ,outOfStock: false},
+    { id: 22, name: "Single Rule 80 Page", category: "books", price: 120, img: "https://images.unsplash.com/photo-1531346878377-a5be20888e57?w=400" ,outOfStock: false},
+    { id: 23, name: "Drawing Book A4", category: "books", price: 350, img: "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=400" ,outOfStock: false},
+    { id: 24, name: "Atlas Exercise Book", category: "books", price: 180, img: "https://images.unsplash.com/photo-1544816153-0975b779a054?w=400" ,outOfStock: false},
+    { id: 25, name: "Hard Cover Notebook", category: "books", price: 850, img: "https://images.unsplash.com/photo-1531346878377-a5be20888e57?w=400" ,outOfStock: false},
+    { id: 26, name: "Graph Book 40P", category: "books", price: 150, img: "https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?w=400" ,outOfStock: false},
+    { id: 27, name: "Pocket Diary 2026", category: "books", price: 420, img: "https://images.unsplash.com/photo-1531346878377-a5be20888e57?w=400" ,outOfStock: false},
+    { id: 28, name: "Atlas CR 80 Page", category: "books", price: 280, img: "https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?w=400" ,outOfStock: false},
+    { id: 29, name: "Tracing Paper Book", category: "books", price: 650, img: "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=400",outOfStock: false },
+    { id: 30, name: "Past Paper Set", category: "books", price: 1200, img: "https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?w=400" ,outOfStock: false},
+
+    // --- Stationery (31-40) ---
+    { id: 31, name: "Geometry Box Full", category: "stationery", price: 950, img: "https://images.unsplash.com/photo-1616499370260-485b3e5ed653?w=400",outOfStock: true },
+    { id: 32, name: "Parker Pen Silver", category: "stationery", price: 2500, img: "https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?w=400" ,outOfStock: true},
+    { id: 33, name: "Color Pencil 24 Set", category: "stationery", price: 1250, img: "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=400" ,outOfStock: true},
+    { id: 34, name: "Atlas Blue Pen Box", category: "stationery", price: 600, img: "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=400" ,outOfStock: true},
+    { id: 35, name: "Scientific Calculator", category: "stationery", price: 4500, img: "https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?w=400" ,outOfStock: true},
+    { id: 36, name: "Office File Folder", category: "stationery", price: 350, img: "https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?w=400" ,outOfStock: true},
+    { id: 37, name: "School Water Bottle", category: "stationery", price: 950, img: "https://images.unsplash.com/photo-1602143407151-011141920e4b?w=400" ,outOfStock: true},
+    { id: 38, name: "Eraser & Sharpener", category: "stationery", price: 80, img: "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=400",outOfStock: true },
+    { id: 39, name: "Foot Ruler 30cm", category: "stationery", price: 150, img: "https://images.unsplash.com/photo-1616499370260-485b3e5ed653?w=400" ,outOfStock: true},
+    { id: 40, name: "Desk Organizer Box", category: "stationery", price: 1850, img: "https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?w=400",outOfStock: true }
+];
+
+let cart = [];
+let selectedSize = null;
+
+// --- 2. ආරම්භක සැකසුම් (Window Load) ---
+window.onload = function() {
+    renderProducts(); 
+    
+    // වෙබ් එක පටන් ගන්නකොටම Splash එක අයින් කරලා Home එක පෙන්වන්න
+    const splash = document.getElementById('splash-screen');
+    if (splash) {
+        setTimeout(() => {
+            splash.style.opacity = "0";
+            splash.style.transition = "opacity 0.5s ease";
+            setTimeout(() => {
+                splash.style.display = "none";
+                changePage('home-page', document.getElementById('nav-home'));
+            }, 500);
+        }, 2000);
+    }
+};
+
+// --- 3. පිටු මාරු කිරීමේ පද්ධතිය (Navigation) ---
+function changePage(pageId, navElement) {
+    document.querySelectorAll('.page-section').forEach(p => {
+        p.classList.remove('active-section');
+        p.style.display = 'none';
+    });
+
+    const targetPage = document.getElementById(pageId);
+    if (targetPage) {
+        targetPage.classList.add('active-section');
+        targetPage.style.display = 'block';
+    }
+
+    // Orders හෝ Profile (දැන් Contact) වලට අදාළ විශේෂ දේවල් මෙතනට දාන්න පුළුවන්
+    if (pageId === 'orders-page') renderOrders();
+
+    if (navElement) {
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        navElement.classList.add('active');
+    }
+    window.scrollTo(0, 0);
+}
+// --- 4. භාණ්ඩ පෙන්වීම සහ Filter කිරීම ---
+function renderProducts(productList = products) {
+    const grid = document.getElementById('product-grid');
+    grid.innerHTML = productList.map(p => `
+        <div class="product-card" onclick="openModal(${p.id})">
+            <img src="${p.img}" alt="${p.name}">
+            <div class="p-title">${p.name}</div>
+            <div class="p-price">Rs. ${p.price.toLocaleString()}</div>
+            <button class="btn-add">විස්තර බලන්න</button>
+        </div>
+    `).join('');
+}
+
+function filterCategory(category, element) {
+    document.querySelectorAll('.cat-item').forEach(item => item.classList.remove('active-cat'));
+    element.classList.add('active-cat');
+    const filtered = category === 'all' ? products : products.filter(p => p.category === category);
+    renderProducts(filtered);
+}
+
+// --- 5. Modal (භාණ්ඩ විස්තර) පද්ධතිය ---
+function openModal(id) {
+    const product = products.find(p => p.id === id);
+    document.getElementById('modal-name').innerText = product.name;
+    document.getElementById('modal-price').innerText = "Rs. " + product.price.toLocaleString();
+    document.getElementById('modal-img').src = product.img;
+    
+    const sizeBox = document.getElementById('size-options');
+    sizeBox.innerHTML = '';
+    selectedSize = null; 
+    const addBtn = document.getElementById('modal-add-btn');
+    
+    if (product.outOfStock) {
+        addBtn.innerText = "දැනට අවසන් වී ඇත (Out of Stock)";
+        addBtn.style.background = "#ccc";
+        addBtn.disabled = true;
+    } else {
+        addBtn.innerText = "Cart එකට එකතු කරන්න";
+        addBtn.style.background = "var(--red)";
+        addBtn.disabled = false;
+    }
+
+    if (product.category === 'shoes') {
+        [6, 7, 8, 9, 10].forEach(s => {
+            sizeBox.innerHTML += `<div onclick="event.stopPropagation(); selectSize(this, ${s})" style="border:1px solid #ddd; padding:8px 15px; border-radius:8px; cursor:pointer; font-weight:600;">${s}</div>`;
+        });
+    } else {
+        sizeBox.innerHTML = '<p style="font-size:12px; color:#999;">Sizes අවශ්‍ය නොවේ.</p>';
+    }
+
+    document.getElementById('modal-add-btn').onclick = function() {
+        if (product.category === 'shoes' && !selectedSize) {
+            alert("කරුණාකර Size එකක් තෝරන්න!");
+            return;
+        }
+        addToCart(product.id, selectedSize);
+        closeModal();
+    };
+    document.getElementById('product-modal').style.display = 'flex';
+}
+
+function selectSize(element, size) {
+    document.querySelectorAll('#size-options div').forEach(d => {
+        d.style.background = 'none';
+        d.style.color = '#333';
+        d.style.borderColor = '#ddd';
+    });
+    element.style.background = 'var(--red)';
+    element.style.color = 'white';
+    element.style.borderColor = 'var(--red)';
+    selectedSize = size;
+}
+
+function closeModal() {
+    document.getElementById('product-modal').style.display = 'none';
+}
+
+// --- 6. Cart පද්ධතිය ---
+function addToCart(id, size) {
+    const product = products.find(p => p.id === id);
+    const existing = cart.find(i => i.id === id && i.size === size);
+    if (existing) {
+        existing.qty++;
+    } else {
+        cart.push({ ...product, qty: 1, size: size });
+    }
+    updateCartUI();
+    showToast();
+}
+
+function updateCartUI() {
+    const container = document.getElementById('cart-items-container');
+    const badge = document.getElementById('cart-count');
+    badge.innerText = cart.reduce((s, i) => s + i.qty, 0);
+
+    if (cart.length === 0) {
+        container.innerHTML = '';
+        document.getElementById('cart-summary').style.display = 'none';
+        document.getElementById('empty-cart-msg').style.display = 'block';
+        return;
+    }
+
+    document.getElementById('empty-cart-msg').style.display = 'none';
+    document.getElementById('cart-summary').style.display = 'block';
+
+    // බඩු ලැයිස්තුව (Mapping)
+    container.innerHTML = cart.map((item, index) => `
+        <div class="cart-item">
+            <img src="${item.img}">
+            <div style="flex-grow:1;">
+                <div style="font-weight:600;">${item.name}</div>
+                <div style="color:var(--red); font-weight:700;">Rs. ${(item.price * item.qty).toLocaleString()}</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <button onclick="changeQty(${index}, -1)" style="border:1px solid #ddd; padding:2px 8px; border-radius:5px;">-</button>
+                <span style="font-weight:700;">${item.qty}</span>
+                <button onclick="changeQty(${index}, 1)" style="border:1px solid #ddd; padding:2px 8px; border-radius:5px;">+</button>
+            </div>
+        </div>
+    `).join('');
+
+    // --- ගණන් හැදීම ---
+    const subTotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+    const deliveryCharge = 480; // ස්ථාවර ගාස්තුව
+    const finalTotal = subTotal + deliveryCharge;
+
+    document.getElementById('sub-total').innerText = "Rs. " + subTotal.toLocaleString();
+    document.getElementById('cart-total').innerText = "Rs. " + finalTotal.toLocaleString();
+}
+
+// --- 7. WhatsApp Checkout සහ Auto-fill ---
+function checkoutToWhatsApp() {
+    if (cart.length === 0) return;
+
+    // කලින් Save කරපු විස්තර තියෙනවා නම් Form එකට පුරවන්න
+    const savedData = localStorage.getItem('savedUser');
+    if (savedData) {
+        const user = JSON.parse(savedData);
+        document.getElementById('cust-name').value = user.name || "";
+        document.getElementById('cust-phone').value = user.phone || "";
+        document.getElementById('cust-address').value = user.address || "";
+    }
+
+    document.getElementById('cart-summary').style.display = 'none';
+    document.getElementById('checkout-form-container').style.display = 'block';
+    window.scrollTo(0, document.body.scrollHeight);
+}
+
+function finalCheckout() {
+    // 1. මුලින්ම Form එකේ තියෙන විස්තර ටික ගන්නවා
+    const name = document.getElementById('cust-name').value;
+    const phone = document.getElementById('cust-phone').value;
+    const address = document.getElementById('cust-address').value;
+
+    // 2. විස්තර ඇතුළත් කරලා නැත්නම් alert එකක් පෙන්වනවා
+    if (!name || !phone || !address) {
+        alert("කරුණාකර ඔබේ නම, අංකය සහ ලිපිනය ඇතුළත් කරන්න!");
+        return;
+    }
+
+    // 3. ගණන් හිලව් හදනවා
+    const subTotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+    const deliveryCharge = 480;
+    const finalTotal = subTotal + deliveryCharge;
+
+    // 4. WhatsApp Message එක හදනවා
+    let message = `*Sampath Shoe Palace - New Order* 📦\n\n`;
+    message += `👤 *නම:* ${name}\n`;
+    message += `📞 *දුරකථනය:* ${phone}\n`;
+    message += `📍 *ලිපිනය:* ${address}\n\n`;
+    message += `--- *භාණ්ඩ විස්තර* ---\n`;
+
+    cart.forEach((item, index) => {
+        let sizeText = item.size ? ` (Size: ${item.size})` : "";
+        message += `${index + 1}. ${item.name}${sizeText} x ${item.qty} = Rs. ${item.price * item.qty}\n`;
+    });
+
+    message += `\n----------------------`;
+    message += `\n💵 *භාණ්ඩ මිල:* Rs. ${subTotal.toLocaleString()}`;
+    message += `\n🚚 *Delivery ගාස්තුව:* Rs. 480`;
+    message += `\n💰 *මුළු මුදල: Rs. ${finalTotal.toLocaleString()}*`;
+
+    // 5. WhatsApp එකට යවනවා
+    // encodeURIComponent පාවිච්චි කරන්නේ message එක URL එකකට ගැළපෙන විදිහට සකස් කරන්න
+    const whatsappUrl = "https://wa.me/94703720132?text=" + encodeURIComponent(message);
+    window.open(whatsappUrl, '_blank');
+
+    // 6. පරණ විස්තර Save කරලා Cart එක Reset කරනවා
+    localStorage.setItem('savedUser', JSON.stringify({ name, phone, address }));
+    cart = [];
+    updateCartUI();
+    
+    // Checkout Form එක හංගලා Success Popup එක පෙන්වනවා
+    document.getElementById('checkout-form-container').style.display = 'none';
+    document.getElementById('order-success-popup').style.display = 'flex';
+}
+function closeSuccessPopup() {
+    document.getElementById('order-success-popup').style.display = 'none';
+    changePage('home-page', document.getElementById('nav-home'));
+}
+// --- 8. Order History පද්ධතිය ---
+function saveOrder(name, phone, address) {
+    const orderId = Math.floor(Math.random() * 9000) + 1000;
+    const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    const newOrder = { id: orderId, date: new Date().toLocaleDateString(), items: [...cart], total: total, status: "PENDING" };
+    
+    let orders = JSON.parse(localStorage.getItem('myOrders')) || [];
+    orders.unshift(newOrder);
+    localStorage.setItem('myOrders', JSON.stringify(orders));
+}
+
+function renderOrders() {
+    const container = document.getElementById('orders-list-container');
+    let orders = JSON.parse(localStorage.getItem('myOrders')) || [];
+    
+    let html = `<h3>My Orders</h3>`;
+    if(orders.length === 0) {
+        html += `<p style="text-align:center; padding:20px; color:#999;">No orders yet.</p>`;
+    } else {
+        orders.forEach(o => {
+            html += `<div style="background:white; padding:15px; margin-bottom:10px; border-radius:12px; border-left:5px solid #ffcc00; box-shadow: var(--shadow);">
+                <div style="font-size:11px; color:#888;">Order #${o.id} - ${o.date}</div>
+                <div style="font-weight:600;">${o.items[0].name} ${o.items.length > 1 ? 'සහ තවත්...' : ''}</div>
+                <div style="color:var(--red); font-weight:700;">Rs. ${o.total.toLocaleString()}</div>
+            </div>`;
+        });
+    }
+    container.innerHTML = html;
+}
+
+// --- 9. UI සහ Animations ---
+let currentSlide = 0;
+setInterval(() => {
+    currentSlide = (currentSlide + 1) % 3;
+    const wrapper = document.getElementById('slider-wrapper');
+    if(wrapper) wrapper.style.transform = `translateX(-${currentSlide * 33.33}%)`;
+}, 4000);
+
+function searchProducts() {
+    const input = document.getElementById('search-input').value.toLowerCase();
+    const resultsContainer = document.getElementById('search-results');
+    if (!input) { resultsContainer.innerHTML = ""; return; }
+
+    const filtered = products.filter(p => p.name.toLowerCase().includes(input));
+    resultsContainer.innerHTML = filtered.map(p => `
+        <div class="product-card" onclick="openModal(${p.id})">
+            <img src="${p.img}" style="height:100px;">
+            <div class="p-title" style="font-size:11px;">${p.name}</div>
+            <div class="p-price" style="font-size:14px;">Rs. ${p.price.toLocaleString()}</div>
+        </div>
+    `).join('');
+}
+
+function showToast() {
+    const t = document.getElementById("toast");
+    t.className = "toast show";
+    setTimeout(() => t.className = "toast", 3000);
+}
+// ප්‍රමාණය වැඩි හෝ අඩු කිරීම
+function changeQty(index, amount) {
+    cart[index].qty += amount;
+    
+    // ප්‍රමාණය 0 ට වඩා අඩු වුණොත් භාණ්ඩය අයින් කරනවා
+    if (cart[index].qty <= 0) {
+        removeFromCart(index);
+    } else {
+        updateCartUI();
+    }
+}
+
+// භාණ්ඩය සම්පූර්ණයෙන්ම අයින් කිරීම
+function removeFromCart(index) {
+    cart.splice(index, 1);
+    updateCartUI();
+}
+function renderProducts(productList = products) {
+    const grid = document.getElementById('product-grid');
+    grid.innerHTML = productList.map(p => {
+        // බඩුව ඉවරද කියලා චෙක් කරනවා
+        const stockStatus = p.outOfStock ? 
+            `<div style="position:absolute; top:10px; right:10px; background:rgba(0,0,0,0.7); color:white; padding:5px 10px; border-radius:5px; font-size:10px; font-weight:700; z-index:1;">OUT OF STOCK</div>` : '';
+        
+        const opacityStyle = p.outOfStock ? `opacity: 0.6; pointer-events: none;` : '';
+
+        return `
+            <div class="product-card" onclick="openModal(${p.id})" style="position:relative;">
+                ${stockStatus}
+                <img src="${p.img}" alt="${p.name}" style="${p.outOfStock ? 'filter: grayscale(1);' : ''}">
+                <div class="p-title">${p.name}</div>
+                <div class="p-price">Rs. ${p.price.toLocaleString()}</div>
+                <button class="btn-add" ${p.outOfStock ? 'disabled style="background:#ccc;"' : ''}>
+                    ${p.outOfStock ? 'අවසන් වී ඇත' : 'විස්තර බලන්න'}
+                </button>
+            </div>
+        `;
+    }).join('');
+}
+    </script>
+
+</body>
+</html>
